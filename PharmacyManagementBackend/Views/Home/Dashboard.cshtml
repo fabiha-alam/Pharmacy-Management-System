@@ -1,0 +1,46 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Pharmacy Dashboard</h2>
+
+    <p class="text-center">
+        Welcome to the Pharmacy Management System Dashboard.
+    </p>
+
+    <div class="row mt-4">
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-3 text-center">
+                <h5>Medicine Management</h5>
+                <p>Manage pharmacy medicines.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-3 text-center">
+                <h5>User Management</h5>
+                <p>Manage system users.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-3 text-center">
+                <h5>Reports</h5>
+                <p>View pharmacy reports.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a asp-controller="Home" asp-action="Index"
+           class="btn btn-secondary">
+            Back to Home
+        </a>
+
+        <a asp-controller="Auth" asp-action="Login"
+           class="btn btn-danger">
+            Logout
+        </a>
+    </div>
+</div>

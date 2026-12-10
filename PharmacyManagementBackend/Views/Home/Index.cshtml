@@ -1,0 +1,27 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="container mt-5 text-center">
+    <h1 class="display-4">Pharmacy Management System</h1>
+
+    <p class="lead mt-3">
+        Welcome to our Pharmacy Management System.
+    </p>
+
+    <p>
+        Manage medicines, users and pharmacy activities easily.
+    </p>
+
+    <div class="mt-4">
+        <a asp-controller="Auth" asp-action="Login"
+           class="btn btn-primary btn-lg me-2">
+            Login
+        </a>
+
+        <a asp-controller="Auth" asp-action="Signup"
+           class="btn btn-success btn-lg">
+            Sign Up
+        </a>
+    </div>
+</div>

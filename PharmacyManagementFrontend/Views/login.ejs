@@ -1,0 +1,31 @@
+<%- include('partials/header', { title: 'Login', active: '/login' }) %>
+<main id="main" class="shell page auth-layout enter">
+    <section class="auth-banner">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <h1>Your pharmacy workspace.</h1>
+        <p>Use your email address to sign in.</p>
+    </section>
+    <section class="auth-card" aria-labelledby="auth-title">
+        <h2 id="auth-title">Log in</h2>
+        <% if (messages.length) { %>
+            <div class="notice notice-error" role="alert">
+                <% for (const message of messages) { %><p><%= message %></p><% } %>
+                <% if (!token) { %><a href="/login">Reload the form</a><% } %>
+            </div>
+        <% } %>
+        <form action="/login" method="post">
+            <input type="hidden" name="__RequestVerificationToken" value="<%= token %>">
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="Email" type="email" autocomplete="username" value="<%= email %>" required>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="Password" type="password" autocomplete="current-password" minlength="8" required>
+            </div>
+            <button class="button" type="submit"<% if (!token) { %> disabled<% } %>>Log in <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch">New here? <a class="text-link" href="/signup">Sign up</a></p>
+    </section>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,59 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}"
+    volumes:
+      - sql-data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'SQLCMDPASSWORD="$$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q "SELECT 1"'
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SQLCMDPASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}"
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd"]
+    command:
+      - "-S"
+      - "db"
+      - "-U"
+      - "sa"
+      - "-C"
+      - "-b"
+      - "-Q"
+      - "IF DB_ID(N'Pharmacy_Management') IS NULL CREATE DATABASE [Pharmacy_Management];"
+
+  aspnet:
+    build:
+      context: .
+      dockerfile: Dockerfile.aspnet
+
+  app:
+    build:
+      context: .
+      dockerfile: DockerFile
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      aspnet:
+        condition: service_started
+    environment:
+      ASPNET_BACKEND_URL: http://aspnet:8080
+      DB_HOST: db
+      DB_USER: sa
+      DB_PASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}"
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+
+volumes:
+  sql-data:

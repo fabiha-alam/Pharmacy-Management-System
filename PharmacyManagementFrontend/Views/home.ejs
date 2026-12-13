@@ -1,0 +1,25 @@
+<%- include('partials/header', { title: 'Home', active: '/' }) %>
+<main id="main" class="shell page">
+    <section class="hero">
+        <div class="hero-copy enter">
+            <p class="eyebrow">Pharmacy Management System</p>
+            <h1>Your pharmacy, <em>at a glance.</em></h1>
+            <p class="intro">A workspace for pharmacy teams to review medicine stock and spot items that need reordering.</p>
+            <div class="actions">
+                <a class="button" href="/login">Log in <span aria-hidden="true">→</span></a>
+                <a class="button button-secondary" href="/dashboard">View dashboard</a>
+            </div>
+        </div>
+        <div class="hero-panel enter enter-later">
+            <div class="preview">
+                <img class="preview-photo" src="/assets/home.jpg" alt="Medication bottles, tablets, and capsules on a pharmacy counter" width="625" height="350" fetchpriority="high">
+            </div>
+        </div>
+    </section>
+    <section class="home-details" aria-label="Workspace features">
+        <article><h2>Medicine inventory</h2><p>Review medicines, strengths, and available quantities in one table.</p></article>
+        <article><h2>Low-stock visibility</h2><p>Identify products that need attention before the next order.</p></article>
+        <article><h2>Daily overview</h2><p>See stock totals and reorder priorities from the dashboard.</p></article>
+    </section>
+</main>
+<%- include('partials/footer') %>

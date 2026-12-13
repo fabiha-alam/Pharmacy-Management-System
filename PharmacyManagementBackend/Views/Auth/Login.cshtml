@@ -1,0 +1,75 @@
+﻿@model PharmacyManagementBackend.Models.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow p-4">
+
+                <h2 class="text-center mb-4">
+                    Pharmacy Management System
+                </h2>
+
+                <h4 class="text-center mb-3">Login</h4>
+
+                <form asp-controller="Auth"
+                      asp-action="Login"
+                      method="post">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3">
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email"
+                               class="form-label">Email</label>
+
+                        <input asp-for="Email"
+                               class="form-control"
+                               placeholder="Enter your email" />
+
+                        <span asp-validation-for="Email"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password"
+                               class="form-label">Password</label>
+
+                        <input asp-for="Password"
+                               type="password"
+                               class="form-control"
+                               placeholder="Enter your password" />
+
+                        <span asp-validation-for="Password"
+                              class="text-danger"></span>
+                    </div>
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <p class="text-danger">@ViewBag.Error</p>
+                    }
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        Login
+                    </button>
+                </form>
+
+                <p class="text-center mt-3">
+                    Don't have an account?
+                    <a asp-controller="Auth"
+                       asp-action="Signup">Sign Up</a>
+                </p>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

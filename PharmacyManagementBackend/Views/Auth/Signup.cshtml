@@ -78,6 +78,11 @@
                         <p class="text-danger">@ViewBag.Error</p>
                     }
 
+                    @if (ViewBag.Success != null)
+                    {
+                        <p class="text-success">@ViewBag.Success</p>
+                    }
+
                     <button type="submit"
                             class="btn btn-success w-100">
                         Sign Up

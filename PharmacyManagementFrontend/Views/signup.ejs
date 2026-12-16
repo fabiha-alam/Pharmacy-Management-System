@@ -9,7 +9,7 @@
     <section class="auth-card" aria-labelledby="auth-title">
         <h2 id="auth-title">Sign up</h2>
         <% if (messages.length) { %>
-            <div class="notice notice-error" role="alert">
+           <div class="notice notice-<%= success ? 'success' : 'error' %>" role="alert">
                 <% for (const message of messages) { %><p><%= message %></p><% } %>
                 <% if (!token) { %><a href="/signup">Reload the form</a><% } %>
             </div>

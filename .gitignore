@@ -1,5 +1,4 @@
-node_modules
-<<<<<<< HEAD
+node_modules/
 .env
-=======
->>>>>>> d3f21e1910d55a0c678a14839af4b1335c96df17
+**/bin/
+**/obj/

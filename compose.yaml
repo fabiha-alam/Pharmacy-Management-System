@@ -22,6 +22,8 @@ services:
         condition: service_healthy
     environment:
       SQLCMDPASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}"
+    volumes:
+      - ./pharmacy.sql:/init/pharmacy.sql:ro
     entrypoint: ["/opt/mssql-tools18/bin/sqlcmd"]
     command:
       - "-S"
@@ -31,19 +33,47 @@ services:
       - "-C"
       - "-b"
       - "-Q"
-      - "IF DB_ID(N'Pharmacy_Management') IS NULL CREATE DATABASE [Pharmacy_Management];"
+      - "IF DB_ID(N'PharmacyManagement') IS NULL CREATE DATABASE [PharmacyManagement];"
+
+  db-schema:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      SQLCMDPASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}"
+    volumes:
+      - ./pharmacy.sql:/init/pharmacy.sql:ro
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd"]
+    command:
+      - "-S"
+      - "db"
+      - "-U"
+      - "sa"
+      - "-C"
+      - "-d"
+      - "PharmacyManagement"
+      - "-i"
+      - "/init/pharmacy.sql"
 
   aspnet:
     build:
       context: .
       dockerfile: Dockerfile.aspnet
+    depends_on:
+      db-schema:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: "Server=db,1433;Database=PharmacyManagement;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};TrustServerCertificate=True;"
+      FrontendUrl: http://localhost:3000
 
   app:
     build:
       context: .
       dockerfile: DockerFile
     depends_on:
-      db-init:
+      db-schema:
         condition: service_completed_successfully
       aspnet:
         condition: service_started

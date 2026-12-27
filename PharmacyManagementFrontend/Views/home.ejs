@@ -1,13 +1,16 @@
 <%- include('partials/header', { title: 'Home', active: '/' }) %>
 <main id="main" class="shell page">
+    <% if (typeof notFound !== 'undefined' && notFound) { %>
+        <p class="notice notice-error" role="alert">Page not found. You can continue from the links below.</p>
+    <% } %>
     <section class="hero">
         <div class="hero-copy enter">
             <p class="eyebrow">Pharmacy Management System</p>
             <h1>Your pharmacy, <em>at a glance.</em></h1>
             <p class="intro">A workspace for pharmacy teams to review medicine stock and spot items that need reordering.</p>
             <div class="actions">
-                <a class="button" href="/login">Log in <span aria-hidden="true">→</span></a>
-                <a class="button button-secondary" href="/dashboard">View dashboard</a>
+                <a class="button button-login" style="background-color: #094d95 !important; color: #ffffff !important; border: none; text-decoration: none;" href="/login">Log in <span aria-hidden="true">→</span></a>
+                <a class="button button-dashboard" style="background-color: #750a15 !important; color: #ffffff !important; border: none; text-decoration: none;" href="/dashboard">View dashboard</a>
             </div>
         </div>
         <div class="hero-panel enter enter-later">

@@ -1,11 +1,13 @@
+IF OBJECT_ID(N'dbo.Users', N'U') IS NULL
 CREATE TABLE Users (
     UserId INT IDENTITY(1,1) PRIMARY KEY,
     FullName NVARCHAR(100) NOT NULL,
-    Username NVARCHAR(50) NOT NULL UNIQUE,
+    Email NVARCHAR(100) NOT NULL UNIQUE,
     PasswordHash NVARCHAR(255) NOT NULL,
     Role NVARCHAR(30) NOT NULL
 );
 
+IF OBJECT_ID(N'dbo.Medicines', N'U') IS NULL
 CREATE TABLE Medicines (
     MedicineId INT IDENTITY(1,1) PRIMARY KEY,
     Name NVARCHAR(120) NOT NULL,
@@ -17,6 +19,7 @@ CREATE TABLE Medicines (
     CreatedAt DATETIME2(7) NOT NULL DEFAULT SYSDATETIME()
 );
 
+IF OBJECT_ID(N'dbo.Suppliers', N'U') IS NULL
 CREATE TABLE Suppliers (
     SupplierId INT IDENTITY(1,1) PRIMARY KEY,
     CompanyName NVARCHAR(150) NOT NULL,
@@ -26,6 +29,7 @@ CREATE TABLE Suppliers (
     Address NVARCHAR(255) NULL
 );
 
+IF OBJECT_ID(N'dbo.Purchases', N'U') IS NULL
 CREATE TABLE Purchases (
     PurchaseId INT IDENTITY(1,1) PRIMARY KEY,
     SupplierId INT NOT NULL FOREIGN KEY REFERENCES Suppliers(SupplierId),
@@ -33,6 +37,7 @@ CREATE TABLE Purchases (
     TotalCost DECIMAL(12,2) NOT NULL
 );
 
+IF OBJECT_ID(N'dbo.PurchaseItems', N'U') IS NULL
 CREATE TABLE PurchaseItems (
     PurchaseItemId INT IDENTITY(1,1) PRIMARY KEY,
     PurchaseId INT NOT NULL FOREIGN KEY REFERENCES Purchases(PurchaseId),
@@ -41,6 +46,7 @@ CREATE TABLE PurchaseItems (
     BuyPrice DECIMAL(10,2) NOT NULL
 );
 
+IF OBJECT_ID(N'dbo.Sales', N'U') IS NULL
 CREATE TABLE Sales (
     SaleId INT IDENTITY(1,1) PRIMARY KEY,
     UserId INT NOT NULL FOREIGN KEY REFERENCES Users(UserId),
@@ -48,6 +54,7 @@ CREATE TABLE Sales (
     TotalAmount DECIMAL(12,2) NOT NULL
 );
 
+IF OBJECT_ID(N'dbo.SaleItems', N'U') IS NULL
 CREATE TABLE SaleItems (
     SaleItemId INT IDENTITY(1,1) PRIMARY KEY,
     SaleId INT NOT NULL FOREIGN KEY REFERENCES Sales(SaleId),
@@ -56,7 +63,8 @@ CREATE TABLE SaleItems (
     UnitPrice DECIMAL(10,2) NOT NULL
 );
 
-INSERT INTO Users (FullName, Username, PasswordHash, Role) VALUES
+IF NOT EXISTS (SELECT 1 FROM Users WHERE Email = 'pharmacist1')
+INSERT INTO Users (FullName, Email, PasswordHash, Role) VALUES
 ('Nusrat Jahan', 'pharmacist1', 'hash_pass_201', 'Pharmacist'),
 ('Tanvir Ahmed', 'pharmacist2', 'hash_pass_202', 'Pharmacist'),
 ('Farhana Yasmin', 'cashier1', 'hash_pass_203', 'Cashier'),

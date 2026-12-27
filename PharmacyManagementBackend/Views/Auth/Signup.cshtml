@@ -1,28 +1,38 @@
-﻿@model PharmacyManagementBackend.Models.SignupViewModel
+﻿@* ===== মডেল: এই পেজ SignupViewModel থেকে ডাটা নেয় (Name, Email, Password, ConfirmPassword) ===== *@
+@model PharmacyManagementBackend.Models.SignupViewModel
 
+@* ===== পেজের টাইটেল, ব্রাউজার ট্যাবে "Signup" দেখাবে ===== *@
 @{
     ViewData["Title"] = "Signup";
 }
 
+@* ===== পুরো পেজের বাইরের বক্স, ওপর থেকে একটু ফাঁকা রাখা হয়েছে ===== *@
 <div class="container mt-5">
     <div class="row justify-content-center">
         <div class="col-md-5">
+
+            @* ===== সাদা কার্ড, যার ভেতরে সাইন আপ ফর্ম থাকবে ===== *@
             <div class="card shadow p-4">
 
+                @* ===== সিস্টেমের নাম (বড় হেডিং) ===== *@
                 <h2 class="text-center mb-4">
                     Pharmacy Management System
                 </h2>
 
+                @* ===== ছোট হেডিং: Create Account ===== *@
                 <h4 class="text-center mb-3">Create Account</h4>
 
+                @* ===== ফর্ম: সাবমিট করলে Auth কন্ট্রোলারের Signup অ্যাকশনে POST হবে ===== *@
                 <form asp-controller="Auth"
                       asp-action="Signup"
                       method="post">
 
+                    @* ===== ফর্মের সাধারণ ভ্যালিডেশন ইরর এখানে লাল রঙে দেখাবে ===== *@
                     <div asp-validation-summary="ModelOnly"
                          class="text-danger mb-3">
                     </div>
 
+                    @* ===== নাম ঘর ===== *@
                     <div class="mb-3">
                         <label asp-for="Name"
                                class="form-label">Full Name</label>
@@ -31,10 +41,12 @@
                                class="form-control"
                                placeholder="Enter your name" />
 
+                        @* নাম ভুল হলে এখানে ইরর মেসেজ দেখাবে *@
                         <span asp-validation-for="Name"
                               class="text-danger"></span>
                     </div>
 
+                    @* ===== ইমেইল ঘর ===== *@
                     <div class="mb-3">
                         <label asp-for="Email"
                                class="form-label">Email</label>
@@ -43,10 +55,12 @@
                                class="form-control"
                                placeholder="Enter your email" />
 
+                        @* ইমেইল ভুল হলে এখানে ইরর মেসেজ দেখাবে *@
                         <span asp-validation-for="Email"
                               class="text-danger"></span>
                     </div>
 
+                    @* ===== পাসওয়ার্ড ঘর (type="password" তাই লেখা ডট ডট দেখাবে) ===== *@
                     <div class="mb-3">
                         <label asp-for="Password"
                                class="form-label">Password</label>
@@ -56,10 +70,12 @@
                                class="form-control"
                                placeholder="Create a password" />
 
+                        @* পাসওয়ার্ড ভুল হলে এখানে ইরর মেসেজ দেখাবে *@
                         <span asp-validation-for="Password"
                               class="text-danger"></span>
                     </div>
 
+                    @* ===== কনফার্ম পাসওয়ার্ড ঘর (আগের পাসওয়ার্ডের সঙ্গে মিলতে হবে) ===== *@
                     <div class="mb-3">
                         <label asp-for="ConfirmPassword"
                                class="form-label">Confirm Password</label>
@@ -69,26 +85,34 @@
                                class="form-control"
                                placeholder="Confirm your password" />
 
+                        @* দুই পাসওয়ার্ড না মিললে এখানে ইরর মেসেজ দেখাবে *@
                         <span asp-validation-for="ConfirmPassword"
                               class="text-danger"></span>
                     </div>
 
+                    @* ===== কন্ট্রোলার থেকে Error পাঠালে লাল লেখায় দেখাবে ===== *@
                     @if (ViewBag.Error != null)
                     {
                         <p class="text-danger">@ViewBag.Error</p>
                     }
 
+                    @* ===== কন্ট্রোলার থেকে Success পাঠালে সবুজ লেখায় দেখাবে ===== *@
                     @if (ViewBag.Success != null)
                     {
                         <p class="text-success">@ViewBag.Success</p>
                     }
 
+                    @* =====================================================
+                       SIGN UP BUTTON (সাইন আপ বাটন - সরাসরি নীল রঙ দেওয়া হয়েছে)
+                       ===================================================== *@
                     <button type="submit"
-                            class="btn btn-success w-100">
+                            class="button button-signup w-100"
+                            style="background-color: #0056b3 !important; color: #ffffff !important; border: none;">
                         Sign Up
                     </button>
                 </form>
 
+                @* ===== নিচে লগ ইন পেজের লিংক ===== *@
                 <p class="text-center mt-3">
                     Already have an account?
                     <a asp-controller="Auth"
@@ -100,6 +124,7 @@
     </div>
 </div>
 
+@* ===== ক্লায়েন্ট সাইড ভ্যালিডেশন স্ক্রিপ্ট লোড করে ===== *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }

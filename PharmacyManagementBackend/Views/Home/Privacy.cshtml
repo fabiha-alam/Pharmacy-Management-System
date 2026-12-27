@@ -1,6 +1,81 @@
 ﻿@{
     ViewData["Title"] = "Privacy Policy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card shadow-sm border-0 p-4 p-md-5">
+                <header class="mb-4">
+                    <p class="text-uppercase text-primary fw-bold mb-2">Privacy policy</p>
+                    <h1 class="mb-2">@ViewData["Title"]</h1>
+                    <p class="text-muted mb-0">
+                        Last updated: @ViewData["LastUpdated"]
+                    </p>
+                </header>
+
+                <section class="mb-4">
+                    <h2 class="h4">About this policy</h2>
+                    <p>
+                        This Pharmacy Management System collects and processes only the information needed
+                        to provide account access, medicine management, supplier records, sales records,
+                        and dashboard features.
+                    </p>
+                </section>
+
+                <section class="mb-4">
+                    <h2 class="h4">Information we collect</h2>
+                    <ul>
+                        <li>Account information such as name, email address, password hash, and role.</li>
+                        <li>Medicine, supplier, purchase, and sales information entered by authorized users.</li>
+                        <li>Authentication and security information required to keep sessions secure.</li>
+                    </ul>
+                </section>
+
+                <section class="mb-4">
+                    <h2 class="h4">How information is used</h2>
+                    <p>
+                        Information is used to authenticate users, control access by role, maintain inventory,
+                        process pharmacy records, generate reports, and protect the system against unauthorized use.
+                        Passwords are stored as secure password hashes and are not stored as plain text.
+                    </p>
+                </section>
+
+                <section class="mb-4">
+                    <h2 class="h4">Data access and security</h2>
+                    <p>
+                        Access is restricted to authenticated users and permissions assigned by the system.
+                        Reasonable technical and organizational measures are used to protect records from
+                        unauthorized access, alteration, or disclosure.
+                    </p>
+                </section>
+
+                <section class="mb-4">
+                    <h2 class="h4">External sign-in providers</h2>
+                    <p>
+                        If Google or Facebook sign-in is used, the provider supplies the account information
+                        needed to create or identify a pharmacy account. Provider use is also subject to that
+                        provider's own privacy policy.
+                    </p>
+                </section>
+
+                <section class="mb-4">
+                    <h2 class="h4">Data retention</h2>
+                    <p>
+                        Pharmacy and account records are retained for as long as they are required for operational,
+                        reporting, and legal purposes. Data may be deleted when it is no longer required or when
+                        authorized personnel remove it.
+                    </p>
+                </section>
+
+                <section>
+                    <h2 class="h4">Contact</h2>
+                    <p class="mb-0">
+                        For questions about account or pharmacy data, contact your system administrator or
+                        the pharmacy organization responsible for this system.
+                    </p>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,24 @@
+<%- include('partials/header', { title: 'Privacy policy', active: '/privacy' }) %>
+<main id="main" class="shell page">
+    <section class="about-panel enter">
+        <p class="eyebrow">Privacy policy</p>
+        <h1>Your information matters.</h1>
+        <p class="intro">This policy explains how the Pharmacy Management System handles account and pharmacy data.</p>
+
+        <h2>Information collected</h2>
+        <p>We collect the name, email address, password hash, and role needed to authenticate users and provide role-based access.</p>
+
+        <h2>How information is used</h2>
+        <p>Account information is used to authenticate users and control access to inventory, supplier, sales, and user management features. Pharmacy records are used to support inventory tracking and reporting.</p>
+
+        <h2>Data storage and security</h2>
+        <p>Password values are stored as salted password hashes, not plain text. Access to application features is restricted according to the signed-in user's role.</p>
+
+        <h2>Third-party authentication</h2>
+        <p>When Google or Facebook sign-in is used, the provider supplies the identity information needed to create or access an account. Each provider's own privacy policy applies to data handled by that provider.</p>
+
+        <h2>Contact</h2>
+        <p>For privacy questions or account-data requests, contact the system administrator.</p>
+    </section>
+</main>
+<%- include('partials/footer') %>

@@ -1,14 +1,33 @@
-﻿<!DOCTYPE html>
+﻿@* =====================================================
+   _Layout.cshtml: সব পেজের কাঠামো। লগ ইন, সাইন আপ সহ সব পেজ এর ভেতরে লোড হয়
+   ===================================================== *@
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    @* পেজের টাইটেল, প্রতিটা পেজের ViewData["Title"] থেকে আসে *@
     <title>@ViewData["Title"] - PharmacyManagementBackend</title>
+
+    @* Bootstrap এর স্টাইল *@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    @* প্রজেক্টের ডিফল্ট স্টাইল *@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    @* =====================================================
+       আমাদের style.css, এই লাইনের কারণেই লগ ইন আর সাইন আপ বাটন নীল হবে
+       ফাইলটা wwwroot/css ফোল্ডারে থাকতে হবে
+       এটা অবশ্যই Bootstrap এর নিচে থাকতে হবে, নইলে Bootstrap রঙ ঢেকে দেবে
+       ===================================================== *@
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+
+    @* প্রজেক্টের নিজস্ব স্টাইল ফাইল *@
     <link rel="stylesheet" href="~/PharmacyManagementBackend.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @* ===== ওপরের নেভিগেশন বার ===== *@
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
@@ -30,20 +49,27 @@
             </div>
         </nav>
     </header>
+
+    @* ===== মূল অংশ: এখানে Login.cshtml, Signup.cshtml এর কোড ঢুকে যায় ===== *@
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
+    @* ===== নিচের ফুটার ===== *@
     <footer class="border-top footer text-muted">
         <div class="container">
             &copy; 2026 - PharmacyManagementBackend - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
+
+    @* ===== জাভাস্ক্রিপ্ট ফাইল ===== *@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @* পেজের নিজস্ব স্ক্রিপ্ট, যেমন Login আর Signup এর ভ্যালিডেশন স্ক্রিপ্ট *@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

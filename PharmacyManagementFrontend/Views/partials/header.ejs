@@ -16,7 +16,7 @@
                 <span>Pharmacy<span class="brand-secondary">Management</span></span>
             </a>
             <nav class="nav" aria-label="Main navigation">
-                <% for (const link of [{ href: '/', label: 'Home' }, { href: '/login', label: 'Login' }, { href: '/signup', label: 'Sign up' }, { href: '/about', label: 'About' }]) { %>
+                <% for (const link of [{ href: '/', label: 'Home' }, { href: '/login', label: 'Login' }, { href: '/signup', label: 'Sign up' }, { href: '/about', label: 'About' }, { href: '/privacy', label: 'Privacy' }]) { %>
                     <a href="<%= link.href %>"<% if (active === link.href) { %> aria-current="page"<% } %>><%= link.label %></a>
                 <% } %>
             </nav>

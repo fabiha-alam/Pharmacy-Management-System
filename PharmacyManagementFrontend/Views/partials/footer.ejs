@@ -5,8 +5,63 @@
                 <span>Pharmacy<span class="brand-secondary">Management</span></span>
             </a>
             <p>&copy; <%= new Date().getFullYear() %> Pharmacy Management</p>
-            <a class="text-link" href="/about">About the project <span aria-hidden="true">↗</span></a>
+            <span>
+                <a class="text-link" href="/privacy">Privacy</a>
+                <a class="text-link" href="/about">About the project <span aria-hidden="true">↗</span></a>
+            </span>
         </div>
     </footer>
+    <script>
+        function showSuccessPopup(title, message) {
+            if (document.querySelector('.success-popup')) {
+                return;
+            }
+
+            const popup = document.createElement('div');
+            popup.className = 'success-popup';
+            popup.setAttribute('role', 'status');
+            popup.setAttribute('aria-live', 'polite');
+            popup.innerHTML =
+                '<strong></strong><span></span><button type="button" class="popup-close" aria-label="Close message">&times;</button>';
+            popup.querySelector('strong').textContent = title;
+            popup.querySelector('span').textContent = message;
+            document.body.appendChild(popup);
+
+            popup.querySelector('.popup-close').addEventListener('click', () => popup.remove());
+            window.setTimeout(() => popup.remove(), 5000);
+        }
+
+        const url = new URL(window.location.href);
+        if (url.pathname === '/login' && url.searchParams.get('signup') === 'success') {
+            showSuccessPopup('Signup successful!', 'Please log in to continue.');
+            url.searchParams.delete('signup');
+            window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+        }
+        if (url.pathname === '/dashboard' && url.searchParams.get('login') === 'success') {
+            showSuccessPopup('Login successful!', 'Welcome to your pharmacy workspace.');
+            url.searchParams.delete('login');
+            window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+        }
+
+        document.querySelectorAll('.popup-close').forEach((button) => {
+            button.addEventListener('click', () => {
+                button.closest('.success-popup')?.remove();
+            });
+        });
+
+        window.setTimeout(() => {
+            document.querySelectorAll('.success-popup').forEach((popup) => popup.remove());
+        }, 5000);
+
+        document.querySelectorAll('[data-admin-panel]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const panelName = button.dataset.adminPanel;
+                document.querySelectorAll('[data-admin-panel]').forEach((item) => item.classList.toggle('active', item === button));
+                document.querySelectorAll('[data-admin-content]').forEach((panel) => {
+                    panel.classList.toggle('active', panel.dataset.adminContent === panelName);
+                });
+            });
+        });
+    </script>
 </body>
 </html>

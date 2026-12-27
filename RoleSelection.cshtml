@@ -1,0 +1,46 @@
+﻿@{
+    ViewData["Title"] = "Select Your Role";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow p-4">
+
+                <h2 class="text-center mb-3">Select Your Role</h2>
+
+                <p class="text-center text-muted">
+                    Please select your role to complete registration.
+                </p>
+
+                <form action="/Auth/CompleteExternalRegistration" method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+
+                        <label for="Role" class="form-label">
+                            Choose Your Role
+                        </label>
+
+                        <select id="Role" name="Role" class="form-select" required>
+
+                            <option value="">-- Select Your Role --</option>
+                            <option value="Pharmacist">Pharmacist</option>
+                            <option value="Customer">Customer</option>
+                            <option value="Cashier">Cashier</option>
+
+                        </select>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Complete Registration
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>

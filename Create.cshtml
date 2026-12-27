@@ -1,0 +1,82 @@
+﻿@model PharmacyManagementBackend.Models.Medicine
+
+@{
+    ViewData["Title"] = "Add Medicine";
+}
+
+<div class="container mt-4">
+    <div class="card shadow p-4">
+        <h2 class="mb-4">Add New Medicine</h2>
+
+        <form asp-controller="Medicine" asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Medicine Name</label>
+                <input asp-for="Name" class="form-control" placeholder="Enter medicine name" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="GenericName" class="form-label">Generic Name</label>
+                <input asp-for="GenericName" class="form-control" placeholder="Enter generic name" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Category" class="form-label">Category</label>
+                <input asp-for="Category" class="form-control" placeholder="Enter category" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="UnitPrice" class="form-label">Unit Price (৳)</label>
+                <input asp-for="UnitPrice" type="number" step="0.01" min="0" class="form-control" />
+                <span asp-validation-for="UnitPrice" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="StockQuantity" class="form-label">Stock Quantity</label>
+                <input asp-for="StockQuantity" type="number" min="0" class="form-control" />
+                <span asp-validation-for="StockQuantity" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ExpiryDate" class="form-label">Expiry Date</label>
+                <input asp-for="ExpiryDate" type="date" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ImageUrl" class="form-label">Medicine Image URL</label>
+                <input asp-for="ImageUrl"
+                       class="form-control"
+                       placeholder="Paste image URL here" />
+
+                <small class="text-muted">
+                    Add a direct image link (JPG, PNG or WEBP).
+                </small>
+            </div>
+
+            <div class="mb-3">
+                <img id="imagePreview"
+                     src=""
+                     alt="Medicine Preview"
+                     style="max-width:180px; max-height:180px; display:none;"
+                     class="rounded border p-2" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Medicine
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Back
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+}

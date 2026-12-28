@@ -1,3 +1,0 @@
-ALTER TABLE Sales
-ADD OrderStatus NVARCHAR(30) NOT NULL
-DEFAULT 'Pending';

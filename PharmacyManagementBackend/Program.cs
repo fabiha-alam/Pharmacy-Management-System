@@ -1,9 +1,9 @@
 
+using System.Data;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.Data.SqlClient;
-using Microsoft.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,6 +37,7 @@ builder.Services
         options.Cookie.Name = "PharmacyAuthCookie";
         options.Cookie.HttpOnly = true;
         options.Cookie.IsEssential = true;
+
         options.Cookie.SecurePolicy =
             builder.Environment.IsDevelopment()
                 ? CookieSecurePolicy.SameAsRequest
@@ -81,12 +82,6 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
-}
-
-// Keep local HTTP development working.
-// Enable HTTPS redirection after configuring HTTPS locally.
-if (!app.Environment.IsDevelopment())
-{
     app.UseHttpsRedirection();
 }
 
@@ -114,7 +109,8 @@ using (var scope = app.Services.CreateScope())
 
     if (string.IsNullOrWhiteSpace(connectionString))
     {
-        Console.WriteLine("Database connection string not found!");
+        Console.WriteLine(
+            "Database connection string not found!");
     }
     else
     {
@@ -124,7 +120,8 @@ using (var scope = app.Services.CreateScope())
         {
             await connection.OpenAsync();
 
-            Console.WriteLine("Database Connected Successfully!");
+            Console.WriteLine(
+                "Database Connected Successfully!");
 
             // ADMIN INFORMATION FROM CONFIGURATION
             string adminEmail =
@@ -134,7 +131,8 @@ using (var scope = app.Services.CreateScope())
                 configuration["Admin:Password"] ?? "";
 
             string adminName =
-                configuration["Admin:Name"] ?? "System Administrator";
+                configuration["Admin:Name"]
+                ?? "System Administrator";
 
             const string adminRole = "Admin";
 
@@ -152,8 +150,9 @@ using (var scope = app.Services.CreateScope())
                     connection);
 
                 checkCommand.Parameters.Add(
-                    "@Email", SqlDbType.NVarChar, 256).Value =
-                    adminEmail;
+                    "@Email",
+                    SqlDbType.NVarChar,
+                    256).Value = adminEmail;
 
                 var existingRole =
                     await checkCommand.ExecuteScalarAsync();
@@ -187,20 +186,24 @@ using (var scope = app.Services.CreateScope())
                         connection);
 
                     insertCommand.Parameters.Add(
-                        "@Name", SqlDbType.NVarChar, 100).Value =
-                        adminName;
+                        "@Name",
+                        SqlDbType.NVarChar,
+                        100).Value = adminName;
 
                     insertCommand.Parameters.Add(
-                        "@Email", SqlDbType.NVarChar, 256).Value =
-                        adminEmail;
+                        "@Email",
+                        SqlDbType.NVarChar,
+                        256).Value = adminEmail;
 
                     insertCommand.Parameters.Add(
-                        "@PasswordHash", SqlDbType.NVarChar, -1).Value =
-                        passwordHash;
+                        "@PasswordHash",
+                        SqlDbType.NVarChar,
+                        -1).Value = passwordHash;
 
                     insertCommand.Parameters.Add(
-                        "@Role", SqlDbType.NVarChar, 50).Value =
-                        adminRole;
+                        "@Role",
+                        SqlDbType.NVarChar,
+                        50).Value = adminRole;
 
                     await insertCommand.ExecuteNonQueryAsync();
 

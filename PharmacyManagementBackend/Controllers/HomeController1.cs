@@ -1,10 +1,14 @@
 ﻿
+using System;
+using System.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using PharmacyManagementBackend.ViewModels;
 
 namespace PharmacyManagementBackend.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly IConfiguration _configuration;
@@ -16,190 +20,219 @@ namespace PharmacyManagementBackend.Controllers
 
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction("Dashboard");
         }
 
-        public IActionResult Privacy()
+        public IActionResult Dashboard(string? search)
         {
-            ViewData["Title"] = "Privacy Policy";
-            ViewData["LastUpdated"] = "December 22, 2026";
-            return View();
-        }
+            var model = new DashboardViewModel();
 
-        [Authorize(Roles = "Manager,Pharmacist,Cashier")]
-        public IActionResult Dashboard()
-        {
-            return View();
-        }
+            string connectionString =
+                _configuration.GetConnectionString("Default")
+                ?? throw new InvalidOperationException(
+                    "Database connection string not found.");
 
-        [Authorize(Roles = "Manager,Pharmacist,Cashier")]
-        [HttpGet]
-        public async Task<IActionResult> DashboardData()
-        {
-            var role = NormalizeRole(User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value);
-            if (role == null)
-                return Forbid();
+            bool isAdmin = User.IsInRole("Admin");
+            bool isPharmacist = User.IsInRole("Pharmacist");
+            bool isCashier = User.IsInRole("Cashier");
+            bool isCustomer = User.IsInRole("Customer");
 
-            var connectionString = _configuration.GetConnectionString("Default");
-            if (string.IsNullOrWhiteSpace(connectionString))
-                return StatusCode(500, new { message = "Database connection is not configured." });
-
-            try
+            using (SqlConnection connection =
+                   new SqlConnection(connectionString))
             {
-                await using var connection = new SqlConnection(connectionString);
-                await connection.OpenAsync();
+                connection.Open();
 
-                var counts = new Dictionary<string, int>();
-                if (role == "Manager")
-                    counts["Users"] = await ScalarCountAsync(connection, "SELECT COUNT(*) FROM Users");
-                counts["Medicines"] = await ScalarCountAsync(connection, "SELECT COUNT(*) FROM Medicines");
-                if (role != "Cashier")
-                    counts["Suppliers"] = await ScalarCountAsync(connection, "SELECT COUNT(*) FROM Suppliers");
-                counts["Sales"] = await ScalarCountAsync(connection, "SELECT COUNT(*) FROM Sales");
-
-                var lowStock = await QueryIntAsync(connection,
-                    "SELECT COUNT(*) FROM Medicines WHERE StockQuantity <= 20");
-
-                var recentSales = await QueryRecentSalesAsync(connection);
-                var medicines = await QueryMedicinesAsync(connection);
-                var suppliers = role == "Cashier"
-                    ? new List<object>()
-                    : await QuerySuppliersAsync(connection);
-                var users = role == "Manager"
-                    ? await QueryUsersAsync(connection)
-                    : new List<object>();
-
-                var permissions = new
+                // CUSTOMER DASHBOARD
+                if (isCustomer)
                 {
-                    overview = true,
-                    users = role == "Manager",
-                    medicines = true,
-                    suppliers = role != "Cashier",
-                    sales = true
-                };
+                    EnsureImageColumn(connection);
 
-                return Ok(new
+                    string query = @"
+                        SELECT
+                            MedicineId,
+                            Name,
+                            GenericName,
+                            Category,
+                            UnitPrice,
+                            StockQuantity,
+                            ExpiryDate,
+                            ImageUrl
+                        FROM Medicines
+                        WHERE
+                            (@Search IS NULL
+                            OR Name LIKE @Search
+                            OR GenericName LIKE @Search
+                            OR Category LIKE @Search)
+                        ORDER BY Name";
+
+                    using (SqlCommand command =
+                           new SqlCommand(query, connection))
+                    {
+                        command.Parameters.Add(
+                            "@Search", SqlDbType.NVarChar, 100).Value =
+                            string.IsNullOrWhiteSpace(search)
+                                ? DBNull.Value
+                                : "%" + search.Trim() + "%";
+
+                        using (SqlDataAdapter adapter =
+                               new SqlDataAdapter(command))
+                        {
+                            DataTable medicines = new DataTable();
+
+                            adapter.Fill(medicines);
+
+                            ViewBag.CustomerMedicines = medicines;
+                            ViewBag.Search = search;
+                        }
+                    }
+
+                    return View(model);
+                }
+
+                // ADMIN DASHBOARD
+                if (isAdmin)
                 {
-                    role,
-                    permissions,
-                    counts,
-                    lowStock,
-                    recentSales,
-                    medicines,
-                    suppliers,
-                    users
-                });
+                    model.TotalUsers =
+                        GetCount(connection, "Users");
+
+                    model.TotalMedicines =
+                        GetCount(connection, "Medicines");
+
+                    model.TotalSuppliers =
+                        GetCount(connection, "Suppliers");
+
+                    model.TotalSales =
+                        GetCount(connection, "Sales");
+
+                    // Send data to Dashboard View
+                    ViewBag.TotalUsers = model.TotalUsers;
+                    ViewBag.TotalMedicines = model.TotalMedicines;
+                    ViewBag.TotalSuppliers = model.TotalSuppliers;
+                    ViewBag.TotalSales = model.TotalSales;
+
+                    LoadLowStockMedicines(connection, model);
+                    LoadRecentSales(connection, model);
+
+                    ViewBag.LowStockMedicines =
+                        model.LowStockMedicines;
+
+                    ViewBag.RecentSales =
+                        model.RecentSales;
+                }
+
+                // PHARMACIST DASHBOARD
+                else if (isPharmacist)
+                {
+                    LoadLowStockMedicines(connection, model);
+
+                    ViewBag.LowStockMedicines =
+                        model.LowStockMedicines;
+                }
+
+                // CASHIER DASHBOARD
+                else if (isCashier)
+                {
+                    LoadRecentSales(connection, model);
+
+                    ViewBag.RecentSales =
+                        model.RecentSales;
+                }
             }
-            catch (SqlException)
+
+            return View(model);
+        }
+
+        // ENSURE IMAGE COLUMN EXISTS
+        private void EnsureImageColumn(SqlConnection connection)
+        {
+            string query = @"
+                IF COL_LENGTH('dbo.Medicines', 'ImageUrl') IS NULL
+                BEGIN
+                    ALTER TABLE dbo.Medicines
+                    ADD ImageUrl NVARCHAR(500) NULL;
+                END";
+
+            using (SqlCommand command =
+                   new SqlCommand(query, connection))
             {
-                return StatusCode(503, new { message = "Database unavailable." });
+                command.ExecuteNonQuery();
             }
         }
 
-        private static string? NormalizeRole(string? role)
+        // GET TABLE COUNT
+        private int GetCount(
+            SqlConnection connection,
+            string tableName)
         {
-            if (string.Equals(role, "Manager", System.StringComparison.OrdinalIgnoreCase))
-                return "Manager";
-            if (string.Equals(role, "Pharmacist", System.StringComparison.OrdinalIgnoreCase))
-                return "Pharmacist";
-            if (string.Equals(role, "Cashier", System.StringComparison.OrdinalIgnoreCase))
-                return "Cashier";
-            return null;
-        }
+            string query = $"SELECT COUNT(*) FROM [{tableName}]";
 
-        private static async Task<int> ScalarCountAsync(SqlConnection connection, string sql)
-        {
-            await using var command = new SqlCommand(sql, connection);
-            return Convert.ToInt32(await command.ExecuteScalarAsync());
-        }
-
-        private static async Task<int> QueryIntAsync(SqlConnection connection, string sql)
-        {
-            await using var command = new SqlCommand(sql, connection);
-            return Convert.ToInt32(await command.ExecuteScalarAsync());
-        }
-
-        private static async Task<List<object>> QueryRecentSalesAsync(SqlConnection connection)
-        {
-            await using var command = new SqlCommand(
-                "SELECT TOP 8 SaleId, CustomerName, TotalAmount FROM Sales ORDER BY SaleId DESC",
-                connection);
-            await using var reader = await command.ExecuteReaderAsync();
-
-            var rows = new List<object>();
-            while (await reader.ReadAsync())
+            using (SqlCommand command =
+                   new SqlCommand(query, connection))
             {
-                rows.Add(new
-                {
-                    id = reader.GetInt32(0),
-                    customer = reader.IsDBNull(1) ? "Walk-in customer" : reader.GetString(1),
-                    total = reader.GetDecimal(2)
-                });
+                return Convert.ToInt32(
+                    command.ExecuteScalar());
             }
-            return rows;
         }
 
-        private static async Task<List<object>> QueryMedicinesAsync(SqlConnection connection)
+        // LOAD LOW STOCK MEDICINES
+        private void LoadLowStockMedicines(
+            SqlConnection connection,
+            DashboardViewModel model)
         {
-            await using var command = new SqlCommand(
-                "SELECT TOP 10 Name, Category, StockQuantity, UnitPrice, ExpiryDate FROM Medicines ORDER BY MedicineId DESC",
-                connection);
-            await using var reader = await command.ExecuteReaderAsync();
+            string query = @"
+                SELECT MedicineId, Name, StockQuantity
+                FROM Medicines
+                WHERE StockQuantity <= 10
+                ORDER BY StockQuantity ASC";
 
-            var rows = new List<object>();
-            while (await reader.ReadAsync())
+            using (SqlCommand command =
+                   new SqlCommand(query, connection))
+            using (SqlDataReader reader =
+                   command.ExecuteReader())
             {
-                rows.Add(new
+                while (reader.Read())
                 {
-                    name = reader.GetString(0),
-                    category = reader.IsDBNull(1) ? "-" : reader.GetString(1),
-                    stock = reader.GetInt32(2),
-                    price = reader.GetDecimal(3),
-                    expiry = reader.GetDateTime(4).ToString("yyyy-MM-dd")
-                });
+                    model.LowStockMedicines.Add(
+                        new LowStockMedicine
+                        {
+                            MedicineId = reader.GetInt32(0),
+                            Name = reader.GetString(1),
+                            StockQuantity = reader.GetInt32(2)
+                        });
+                }
             }
-            return rows;
         }
 
-        private static async Task<List<object>> QuerySuppliersAsync(SqlConnection connection)
+        // LOAD RECENT SALES
+        private void LoadRecentSales(
+            SqlConnection connection,
+            DashboardViewModel model)
         {
-            await using var command = new SqlCommand(
-                "SELECT TOP 10 CompanyName, ContactPerson, Phone, Email FROM Suppliers ORDER BY SupplierId DESC",
-                connection);
-            await using var reader = await command.ExecuteReaderAsync();
+            string query = @"
+                SELECT TOP 5 SaleId, CustomerName, TotalAmount
+                FROM Sales
+                ORDER BY SaleId DESC";
 
-            var rows = new List<object>();
-            while (await reader.ReadAsync())
+            using (SqlCommand command =
+                   new SqlCommand(query, connection))
+            using (SqlDataReader reader =
+                   command.ExecuteReader())
             {
-                rows.Add(new
+                while (reader.Read())
                 {
-                    company = reader.GetString(0),
-                    contact = reader.IsDBNull(1) ? "-" : reader.GetString(1),
-                    phone = reader.IsDBNull(2) ? "-" : reader.GetString(2),
-                    email = reader.IsDBNull(3) ? "-" : reader.GetString(3)
-                });
-            }
-            return rows;
-        }
+                    model.RecentSales.Add(
+                        new RecentSale
+                        {
+                            SaleId = reader.GetInt32(0),
 
-        private static async Task<List<object>> QueryUsersAsync(SqlConnection connection)
-        {
-            await using var command = new SqlCommand(
-                "SELECT TOP 10 FullName, Email, Role FROM Users ORDER BY UserId DESC",
-                connection);
-            await using var reader = await command.ExecuteReaderAsync();
+                            CustomerName = reader.IsDBNull(1)
+                                ? "Unknown"
+                                : reader.GetString(1),
 
-            var rows = new List<object>();
-            while (await reader.ReadAsync())
-            {
-                rows.Add(new
-                {
-                    name = reader.GetString(0),
-                    email = reader.GetString(1),
-                    role = reader.GetString(2)
-                });
+                            TotalAmount = reader.GetDecimal(2)
+                        });
+                }
             }
-            return rows;
         }
     }
 }

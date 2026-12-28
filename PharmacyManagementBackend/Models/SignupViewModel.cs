@@ -21,8 +21,9 @@ namespace PharmacyManagementBackend.Models
         [Compare("Password", ErrorMessage = "Passwords do not match.")]
         public string ConfirmPassword { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Role is required.")]
-        [RegularExpression("^(Manager|Pharmacist|Cashier)$", ErrorMessage = "Select a valid role.")]
-        public string Role { get; set; } = "Cashier";
+        [Required(ErrorMessage = "Please select your role.")]
+        [RegularExpression("^(Pharmacist|Customer|Cashier)$",
+            ErrorMessage = "Please select a valid role.")]
+        public string Role { get; set; } = string.Empty;
     }
 }

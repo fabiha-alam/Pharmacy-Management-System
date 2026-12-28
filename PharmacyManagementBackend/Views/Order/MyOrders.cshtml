@@ -1,0 +1,209 @@
+﻿@model IEnumerable<PharmacyManagementBackend.Models.OrderViewModel>
+
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<div class="container mt-4 mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>My Orders</h2>
+
+        <a asp-controller="Home"
+           asp-action="Dashboard"
+           class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            You have not placed any orders yet.
+        </div>
+    }
+    else
+    {
+        @foreach (var order in Model)
+        {
+            <div class="card shadow-sm mb-4">
+
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+
+                    <h5 class="mb-0">
+                        Order #@order.SaleId
+                    </h5>
+
+                    @if (order.OrderStatus == "Pending")
+                    {
+                        <span class="badge bg-warning text-dark">
+                            Pending
+                        </span>
+                    }
+                    else if (order.OrderStatus == "Approved")
+                    {
+                        <span class="badge bg-info text-dark">
+                            Approved
+                        </span>
+                    }
+                    else if (order.OrderStatus == "Processing")
+                    {
+                        <span class="badge bg-primary">
+                            Processing
+                        </span>
+                    }
+                    else if (order.OrderStatus == "Completed")
+                    {
+                        <span class="badge bg-success">
+                            Completed
+                        </span>
+                    }
+                    else if (order.OrderStatus == "Cancelled")
+                    {
+                        <span class="badge bg-danger">
+                            Cancelled
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">
+                            @order.OrderStatus
+                        </span>
+                    }
+
+                </div>
+
+                <div class="card-body">
+
+                    <h6 class="text-primary mb-3">
+                        Customer Information
+                    </h6>
+
+                    <div class="row mb-3">
+
+                        <div class="col-md-6">
+                            <p>
+                                <strong>Customer Name:</strong>
+                                @order.CustomerName
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <p>
+                                <strong>Order ID:</strong>
+                                #@order.SaleId
+                            </p>
+                        </div>
+
+                        <div class="col-12">
+                            <p>
+                                <strong>Delivery Address:</strong>
+                                @(string.IsNullOrWhiteSpace(order.DeliveryAddress)
+                                    ? "Not provided"
+                                    : order.DeliveryAddress)
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <hr />
+
+                    <h6 class="text-primary mb-3">
+                        Ordered Medicines
+                    </h6>
+
+                    @if (order.Items != null && order.Items.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped">
+
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Medicine Name</th>
+                                        <th>Quantity</th>
+                                        <th>Unit Price</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var item in order.Items)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @item.MedicineName
+                                            </td>
+
+                                            <td>
+                                                @item.Quantity
+                                            </td>
+
+                                            <td>
+                                                ৳ @item.UnitPrice.ToString("N2")
+                                            </td>
+
+                                            <td>
+                                                ৳ @item.SubTotal.ToString("N2")
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">
+                            No medicine details available.
+                        </p>
+                    }
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+                            <strong>Order Status:</strong>
+                            @order.OrderStatus
+                        </div>
+
+                        <h5 class="text-success mb-0">
+                            Total: ৳ @order.TotalAmount.ToString("N2")
+                        </h5>
+
+                    </div>
+
+                    @if (order.OrderStatus == "Cancelled")
+                    {
+                        <div class="alert alert-danger mt-3 mb-0">
+                            This order has been cancelled.
+                        </div>
+                    }
+                    else if (order.OrderStatus == "Completed")
+                    {
+                        <div class="alert alert-success mt-3 mb-0">
+                            Your order has been completed successfully.
+                        </div>
+                    }
+
+                </div>
+            </div>
+        }
+    }
+
+</div>

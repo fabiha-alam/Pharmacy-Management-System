@@ -3,10 +3,11 @@ using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.Data.SqlClient;
+using Microsoft.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// MVC Services
+// MVC
 builder.Services.AddControllersWithViews();
 
 // Authorization
@@ -17,6 +18,12 @@ builder.Services
     .AddAuthentication(options =>
     {
         options.DefaultScheme =
+            CookieAuthenticationDefaults.AuthenticationScheme;
+
+        options.DefaultAuthenticateScheme =
+            CookieAuthenticationDefaults.AuthenticationScheme;
+
+        options.DefaultSignInScheme =
             CookieAuthenticationDefaults.AuthenticationScheme;
 
         options.DefaultChallengeScheme =
@@ -30,6 +37,12 @@ builder.Services
         options.Cookie.Name = "PharmacyAuthCookie";
         options.Cookie.HttpOnly = true;
         options.Cookie.IsEssential = true;
+        options.Cookie.SecurePolicy =
+            builder.Environment.IsDevelopment()
+                ? CookieSecurePolicy.SameAsRequest
+                : CookieSecurePolicy.Always;
+
+        options.Cookie.SameSite = SameSiteMode.Lax;
 
         options.ExpireTimeSpan = TimeSpan.FromHours(2);
         options.SlidingExpiration = true;
@@ -39,6 +52,13 @@ builder.Services
         options.Cookie.Name = "PharmacyExternalCookie";
         options.Cookie.HttpOnly = true;
         options.Cookie.IsEssential = true;
+
+        options.Cookie.SecurePolicy =
+            builder.Environment.IsDevelopment()
+                ? CookieSecurePolicy.SameAsRequest
+                : CookieSecurePolicy.Always;
+
+        options.Cookie.SameSite = SameSiteMode.Lax;
 
         options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
         options.SlidingExpiration = false;
@@ -63,7 +83,12 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-// app.UseHttpsRedirection();
+// Keep local HTTP development working.
+// Enable HTTPS redirection after configuring HTTPS locally.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseStaticFiles();
 
@@ -87,90 +112,118 @@ using (var scope = app.Services.CreateScope())
     var connectionString =
         configuration.GetConnectionString("Default");
 
-    using var connection =
-        new SqlConnection(connectionString);
-
-    try
+    if (string.IsNullOrWhiteSpace(connectionString))
     {
-        await connection.OpenAsync();
+        Console.WriteLine("Database connection string not found!");
+    }
+    else
+    {
+        using var connection = new SqlConnection(connectionString);
 
-        Console.WriteLine("Database Connected Successfully!");
-
-        // ADMIN INFORMATION
-        const string adminEmail = "admin@gmail.com";
-        const string adminPassword = "Admin123";
-        const string adminName = "System Administrator";
-        const string adminRole = "Admin";
-
-        // CHECK EXISTING ADMIN
-        using var checkCommand = new SqlCommand(
-            "SELECT Role FROM Users WHERE Username = @Email",
-            connection);
-
-        checkCommand.Parameters.AddWithValue(
-            "@Email", adminEmail);
-
-        var existingRole =
-            await checkCommand.ExecuteScalarAsync();
-
-        if (existingRole == null ||
-            existingRole == DBNull.Value)
+        try
         {
-            // HASH PASSWORD
-            const int saltSize = 16;
-            const int keySize = 32;
-            const int iterations = 100_000;
+            await connection.OpenAsync();
 
-            var salt =
-                RandomNumberGenerator.GetBytes(saltSize);
+            Console.WriteLine("Database Connected Successfully!");
 
-            var key = Rfc2898DeriveBytes.Pbkdf2(
-                adminPassword,
-                salt,
-                iterations,
-                HashAlgorithmName.SHA256,
-                keySize);
+            // ADMIN INFORMATION FROM CONFIGURATION
+            string adminEmail =
+                configuration["Admin:Email"] ?? "";
 
-            var passwordHash =
-                $"v1.{iterations}.{Convert.ToBase64String(salt)}.{Convert.ToBase64String(key)}";
+            string adminPassword =
+                configuration["Admin:Password"] ?? "";
 
-            // CREATE ADMIN
-            using var insertCommand = new SqlCommand(
-                @"INSERT INTO Users
-                (FullName, Username, PasswordHash, Role)
-                VALUES (@Name, @Email, @PasswordHash, @Role)",
-                connection);
+            string adminName =
+                configuration["Admin:Name"] ?? "System Administrator";
 
-            insertCommand.Parameters.AddWithValue(
-                "@Name", adminName);
+            const string adminRole = "Admin";
 
-            insertCommand.Parameters.AddWithValue(
-                "@Email", adminEmail);
+            if (string.IsNullOrWhiteSpace(adminEmail) ||
+                string.IsNullOrWhiteSpace(adminPassword))
+            {
+                Console.WriteLine(
+                    "Admin seed skipped: Admin credentials are not configured.");
+            }
+            else
+            {
+                // CHECK EXISTING ADMIN
+                using var checkCommand = new SqlCommand(
+                    "SELECT Role FROM Users WHERE Username = @Email",
+                    connection);
 
-            insertCommand.Parameters.AddWithValue(
-                "@PasswordHash", passwordHash);
+                checkCommand.Parameters.Add(
+                    "@Email", SqlDbType.NVarChar, 256).Value =
+                    adminEmail;
 
-            insertCommand.Parameters.AddWithValue(
-                "@Role", adminRole);
+                var existingRole =
+                    await checkCommand.ExecuteScalarAsync();
 
-            await insertCommand.ExecuteNonQueryAsync();
+                if (existingRole == null ||
+                    existingRole == DBNull.Value)
+                {
+                    // HASH PASSWORD
+                    const int saltSize = 16;
+                    const int keySize = 32;
+                    const int iterations = 100_000;
 
-            Console.WriteLine("Default Admin Created Successfully!");
+                    var salt =
+                        RandomNumberGenerator.GetBytes(saltSize);
+
+                    var key = Rfc2898DeriveBytes.Pbkdf2(
+                        adminPassword,
+                        salt,
+                        iterations,
+                        HashAlgorithmName.SHA256,
+                        keySize);
+
+                    var passwordHash =
+                        $"v1.{iterations}.{Convert.ToBase64String(salt)}.{Convert.ToBase64String(key)}";
+
+                    // CREATE ADMIN
+                    using var insertCommand = new SqlCommand(
+                        @"INSERT INTO Users
+                        (FullName, Username, PasswordHash, Role)
+                        VALUES (@Name, @Email, @PasswordHash, @Role)",
+                        connection);
+
+                    insertCommand.Parameters.Add(
+                        "@Name", SqlDbType.NVarChar, 100).Value =
+                        adminName;
+
+                    insertCommand.Parameters.Add(
+                        "@Email", SqlDbType.NVarChar, 256).Value =
+                        adminEmail;
+
+                    insertCommand.Parameters.Add(
+                        "@PasswordHash", SqlDbType.NVarChar, -1).Value =
+                        passwordHash;
+
+                    insertCommand.Parameters.Add(
+                        "@Role", SqlDbType.NVarChar, 50).Value =
+                        adminRole;
+
+                    await insertCommand.ExecuteNonQueryAsync();
+
+                    Console.WriteLine(
+                        "Default Admin Created Successfully!");
+                }
+                else if (existingRole.ToString() == "Admin")
+                {
+                    Console.WriteLine(
+                        "Admin Account Already Exists!");
+                }
+                else
+                {
+                    Console.WriteLine(
+                        "Warning: Admin email already exists with another role.");
+                }
+            }
         }
-        else if (existingRole.ToString() == "Admin")
-        {
-            Console.WriteLine("Admin Account Already Exists!");
-        }
-        else
+        catch (Exception ex)
         {
             Console.WriteLine(
-                "Warning: admin@gmail.com already exists with another role. No changes made.");
+                "Database/Admin Setup Error: " + ex.Message);
         }
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine(
-            "Database/Admin Setup Error: " + ex.Message);
     }
 }
 

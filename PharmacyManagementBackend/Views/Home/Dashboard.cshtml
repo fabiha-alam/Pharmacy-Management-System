@@ -1,46 +1,483 @@
-﻿@{
+﻿@using System.Data
+@{
     ViewData["Title"] = "Dashboard";
+
+    string role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
+    string userName = User.Identity?.Name ?? "User";
+
+    var medicines = ViewBag.CustomerMedicines as DataTable;
 }
 
-<div class="container mt-5">
-    <h2 class="text-center mb-4">Pharmacy Dashboard</h2>
+<div class="container mt-4 mb-5">
 
-    <p class="text-center">
-        Welcome to the Pharmacy Management System Dashboard.
-    </p>
-
-    <div class="row mt-4">
-        <div class="col-md-4 mb-3">
-            <div class="card shadow p-3 text-center">
-                <h5>Medicine Management</h5>
-                <p>Manage pharmacy medicines.</p>
-            </div>
-        </div>
-
-        <div class="col-md-4 mb-3">
-            <div class="card shadow p-3 text-center">
-                <h5>User Management</h5>
-                <p>Manage system users.</p>
-            </div>
-        </div>
-
-        <div class="col-md-4 mb-3">
-            <div class="card shadow p-3 text-center">
-                <h5>Reports</h5>
-                <p>View pharmacy reports.</p>
-            </div>
-        </div>
+    <div class="mb-4">
+        <h2>Welcome, @userName!</h2>
+        <p class="text-muted">
+            Pharmacy Management System - @role Dashboard
+        </p>
     </div>
 
-    <div class="text-center mt-4">
-        <a asp-controller="Home" asp-action="Index"
-           class="btn btn-secondary">
-            Back to Home
-        </a>
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
 
-        <a asp-controller="Auth" asp-action="Login"
-           class="btn btn-danger">
-            Logout
-        </a>
-    </div>
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @* ================= ADMIN DASHBOARD ================= *@
+
+    @if (User.IsInRole("Admin"))
+    {
+        <h4 class="mb-3">Admin Dashboard</h4>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-3">
+                <div class="card bg-primary text-white shadow-sm">
+                    <div class="card-body">
+                        <h6>Total Users</h6>
+                        <h2>@(ViewBag.TotalUsers ?? 0)</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card bg-success text-white shadow-sm">
+                    <div class="card-body">
+                        <h6>Total Medicines</h6>
+                        <h2>@(ViewBag.TotalMedicines ?? 0)</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card bg-info text-white shadow-sm">
+                    <div class="card-body">
+                        <h6>Total Suppliers</h6>
+                        <h2>@(ViewBag.TotalSuppliers ?? 0)</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card bg-warning text-dark shadow-sm">
+                    <div class="card-body">
+                        <h6>Total Sales</h6>
+                        <h2>৳@(ViewBag.TotalSales ?? 0)</h2>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Management Panel</h5>
+            </div>
+
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2">
+
+                    <a asp-controller="Medicine"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Manage Medicines
+                    </a>
+
+                    <a asp-controller="Supplier"
+                       asp-action="Index"
+                       class="btn btn-info">
+                        Supplier Management
+                    </a>
+
+                    <a asp-controller="Purchase"
+                       asp-action="Index"
+                       class="btn btn-success">
+                        Purchase Management
+                    </a>
+
+                    <a asp-controller="Purchase"
+                       asp-action="Create"
+                       class="btn btn-outline-success">
+                        Add New Purchase
+                    </a>
+
+                    <a asp-controller="AdminOrder"
+                       asp-action="Index"
+                       class="btn btn-warning">
+                        Manage Customer Orders
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        @if (ViewBag.LowStockMedicines != null)
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Low Stock Medicines</h5>
+                </div>
+                <div class="card-body">
+                    @foreach (var item in ViewBag.LowStockMedicines)
+                    {
+                        <p class="mb-2">
+                            @item.Name -
+                            <span class="text-danger">
+                                Stock: @item.StockQuantity
+                            </span>
+                        </p>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (ViewBag.RecentSales != null)
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Recent Sales</h5>
+                </div>
+                <div class="card-body table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Sale ID</th>
+                                <th>Customer</th>
+                                <th>Total Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var sale in ViewBag.RecentSales)
+                            {
+                                <tr>
+                                    <td>@sale.SaleId</td>
+                                    <td>@sale.CustomerName</td>
+                                    <td>৳@sale.TotalAmount</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    }
+
+    @* ================= PHARMACIST DASHBOARD ================= *@
+
+    @if (User.IsInRole("Pharmacist"))
+    {
+        <h4 class="mb-3">Pharmacist Dashboard</h4>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Medicine Inventory</h5>
+                        <p class="text-muted">
+                            View available medicines and their stock.
+                        </p>
+
+                        <a asp-controller="Medicine"
+                           asp-action="Index"
+                           class="btn btn-primary">
+                            View Medicines
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Stock Management</h5>
+                        <p class="text-muted">
+                            Update medicine stock quantities.
+                        </p>
+
+                        <a asp-controller="Medicine"
+                           asp-action="Index"
+                           class="btn btn-success">
+                            Manage Stock
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        @if (ViewBag.LowStockMedicines != null)
+        {
+            <div class="card shadow-sm mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Low Stock Medicines</h5>
+                </div>
+
+                <div class="card-body">
+                    @foreach (var item in ViewBag.LowStockMedicines)
+                    {
+                        <p>
+                            @item.Name -
+                            <span class="text-danger">
+                                @item.StockQuantity available
+                            </span>
+                        </p>
+                    }
+                </div>
+            </div>
+        }
+    }
+
+    @* ================= CASHIER DASHBOARD ================= *@
+
+    @if (User.IsInRole("Cashier"))
+    {
+        <h4 class="mb-3">Cashier Dashboard</h4>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>New Sale / Billing</h5>
+                        <p class="text-muted">
+                            Create a new customer bill and complete medicine sales.
+                        </p>
+
+                        <a asp-controller="Sales"
+                           asp-action="Create"
+                           class="btn btn-success">
+                            Create New Sale
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Sales History</h5>
+                        <p class="text-muted">
+                            View previously completed sales and invoices.
+                        </p>
+
+                        <a asp-controller="Sales"
+                           asp-action="Index"
+                           class="btn btn-primary">
+                            View Sales History
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Medicine Inventory</h5>
+                        <p class="text-muted">
+                            Check available medicines and prices.
+                        </p>
+
+                        <a asp-controller="Medicine"
+                           asp-action="Index"
+                           class="btn btn-info">
+                            View Medicines
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    }
+
+    @* ================= CUSTOMER DASHBOARD ================= *@
+
+    @if (User.IsInRole("Customer"))
+    {
+        <h4 class="mb-3">Customer Dashboard</h4>
+
+        <div class="mb-4">
+            <a asp-controller="Order"
+               asp-action="MyOrders"
+               class="btn btn-primary">
+                My Orders
+            </a>
+
+            <a asp-controller="Medicine"
+               asp-action="Index"
+               class="btn btn-outline-primary">
+                Medicine List
+            </a>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Search Medicines</h5>
+            </div>
+
+            <div class="card-body">
+
+                <form asp-controller="Home"
+                      asp-action="Dashboard"
+                      method="get">
+
+                    <div class="input-group">
+                        <input type="text"
+                               name="search"
+                               class="form-control"
+                               placeholder="Search medicine by name or generic name"
+                               value="@Context.Request.Query["search"]" />
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Search
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+        @if (medicines != null && medicines.Rows.Count > 0)
+        {
+            <div class="row g-4">
+
+                @foreach (DataRow medicine in medicines.Rows)
+                {
+                    <div class="col-md-4">
+                        <div class="card shadow-sm h-100">
+
+                            @if (medicine["ImageUrl"] != DBNull.Value &&
+                                 !string.IsNullOrEmpty(medicine["ImageUrl"].ToString()))
+                            {
+                                <img src="@medicine["ImageUrl"]"
+                                     class="card-img-top"
+                                     style="height:200px; object-fit:contain; padding:10px;"
+                                     alt="@medicine["Name"]" />
+                            }
+                            else
+                            {
+                                <div class="bg-light text-center p-5">
+                                    <span class="text-muted">
+                                        No Image Available
+                                    </span>
+                                </div>
+                            }
+
+                            <div class="card-body">
+
+                                <h5 class="card-title">
+                                    @medicine["Name"]
+                                </h5>
+
+                                <p class="mb-1">
+                                    <strong>Generic:</strong>
+                                    @medicine["GenericName"]
+                                </p>
+
+                                <p class="mb-1">
+                                    <strong>Category:</strong>
+                                    @medicine["Category"]
+                                </p>
+
+                                <p class="mb-1">
+                                    <strong>Price:</strong>
+                                    ৳@Convert.ToDecimal(medicine["UnitPrice"]).ToString("N2")
+                                </p>
+
+                                <p class="mb-1">
+                                    <strong>Stock:</strong>
+                                    @medicine["StockQuantity"]
+                                </p>
+
+                                <p class="mb-3">
+                                    <strong>Expiry:</strong>
+                                    @if (medicine["ExpiryDate"] != DBNull.Value)
+                                    {
+                                        @Convert.ToDateTime(medicine["ExpiryDate"]).ToString("dd MMM yyyy")
+                                    }
+                                    else
+                                    {
+                                        <span>Not available</span>
+                                    }
+                                </p>
+
+                                @if (Convert.ToInt32(medicine["StockQuantity"]) > 0)
+                                {
+                                    <form asp-controller="Order"
+                                          asp-action="PlaceOrder"
+                                          method="post">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="medicineId"
+                                               value="@medicine["MedicineId"]" />
+
+                                        <div class="mb-2">
+                                            <label class="form-label">
+                                                Quantity
+                                            </label>
+
+                                            <input type="number"
+                                                   name="quantity"
+                                                   class="form-control"
+                                                   min="1"
+                                                   max="@medicine["StockQuantity"]"
+                                                   value="1"
+                                                   required />
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <label class="form-label">
+                                                Delivery Address
+                                            </label>
+
+                                            <textarea name="deliveryAddress"
+                                                      class="form-control"
+                                                      rows="2"
+                                                      maxlength="500"
+                                                      required
+                                                      placeholder="Enter delivery address"></textarea>
+                                        </div>
+
+                                        <button type="submit"
+                                                class="btn btn-success w-100">
+                                            Place Order
+                                        </button>
+
+                                    </form>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-secondary w-100"
+                                            disabled>
+                                        Out of Stock
+                                    </button>
+                                }
+
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                No medicines found. Try another search.
+            </div>
+        }
+    }
+
 </div>

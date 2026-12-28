@@ -1,38 +1,49 @@
-﻿@* ===== মডেল: এই পেজ LoginViewModel থেকে ডাটা নেয় (Email, Password) ===== *@
-@model PharmacyManagementBackend.Models.LoginViewModel
+﻿@model PharmacyManagementBackend.Models.LoginViewModel
 
-@* ===== পেজের টাইটেল, ব্রাউজার ট্যাবে "Login" দেখাবে ===== *@
 @{
     ViewData["Title"] = "Login";
 }
 
-@* ===== পুরো পেজের বাইরের বক্স, ওপর থেকে একটু ফাঁকা রাখা হয়েছে ===== *@
 <div class="container mt-5">
     <div class="row justify-content-center">
         <div class="col-md-5">
-
-            @* ===== সাদা কার্ড, যার ভেতরে লগ ইন ফর্ম থাকবে ===== *@
             <div class="card shadow p-4">
 
-                @* ===== সিস্টেমের নাম (বড় হেডিং) ===== *@
                 <h2 class="text-center mb-4">
                     Pharmacy Management System
                 </h2>
 
-                @* ===== ছোট হেডিং: Login ===== *@
                 <h4 class="text-center mb-3">Login</h4>
 
-                @* ===== ফর্ম: সাবমিট করলে Auth কন্ট্রোলারের Login অ্যাকশনে POST হবে ===== *@
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">
+                        @TempData["Error"]
+                    </div>
+                }
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success">
+                        @TempData["Success"]
+                    </div>
+                }
+
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger">
+                        @ViewBag.Error
+                    </div>
+                }
+
                 <form asp-controller="Auth"
                       asp-action="Login"
                       method="post">
 
-                    @* ===== ফর্মের সাধারণ ভ্যালিডেশন ইরর এখানে লাল রঙে দেখাবে ===== *@
                     <div asp-validation-summary="ModelOnly"
                          class="text-danger mb-3">
                     </div>
 
-                    @* ===== ইমেইল ঘর ===== *@
                     <div class="mb-3">
                         <label asp-for="Email"
                                class="form-label">Email</label>
@@ -41,12 +52,10 @@
                                class="form-control"
                                placeholder="Enter your email" />
 
-                        @* ইমেইল ভুল হলে এখানে ইরর মেসেজ দেখাবে *@
                         <span asp-validation-for="Email"
                               class="text-danger"></span>
                     </div>
 
-                    @* ===== পাসওয়ার্ড ঘর (type="password" তাই লেখা ডট ডট দেখাবে) ===== *@
                     <div class="mb-3">
                         <label asp-for="Password"
                                class="form-label">Password</label>
@@ -56,34 +65,33 @@
                                class="form-control"
                                placeholder="Enter your password" />
 
-                        @* পাসওয়ার্ড ভুল হলে এখানে ইরর মেসেজ দেখাবে *@
                         <span asp-validation-for="Password"
                               class="text-danger"></span>
                     </div>
 
-                    @* ===== কন্ট্রোলার থেকে Error পাঠালে লাল লেখায় দেখাবে ===== *@
-                    @if (ViewBag.Error != null)
-                    {
-                        <p class="text-danger">@ViewBag.Error</p>
-                    }
-
-                    @* ===== কন্ট্রোলার থেকে Success পাঠালে সবুজ লেখায় দেখাবে ===== *@
-                    @if (ViewBag.Success != null)
-                    {
-                        <p class="text-success">@ViewBag.Success</p>
-                    }
-
-                    @* =====================================================
-                       LOGIN BUTTON (লগ ইন বাটন - সরাসরি নীল রঙ দেওয়া হয়েছে)
-                       ===================================================== *@
                     <button type="submit"
-                            class="button button-login w-100"
-                            style="background-color: #007bff !important; color: #ffffff !important; border: none;">
+                            class="btn btn-primary w-100">
                         Login
                     </button>
                 </form>
 
-                @* ===== নিচে সাইন আপ পেজের লিংক ===== *@
+                <div class="text-center my-3">
+                    <span class="text-muted">OR</span>
+                </div>
+
+                <a asp-controller="Auth"
+                   asp-action="GoogleLogin"
+                   class="btn btn-outline-dark w-100">
+
+                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                         alt="Google"
+                         width="20"
+                         height="20"
+                         class="me-2" />
+
+                    Continue with Google
+                </a>
+
                 <p class="text-center mt-3">
                     Don't have an account?
                     <a asp-controller="Auth"
@@ -95,7 +103,6 @@
     </div>
 </div>
 
-@* ===== ক্লায়েন্ট সাইড ভ্যালিডেশন স্ক্রিপ্ট লোড করে ===== *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
